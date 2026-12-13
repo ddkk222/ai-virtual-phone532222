@@ -310,6 +310,15 @@ async function autoReplyPendingMessages(env, runtime, options = {}) {
   }
 
   const latest = pending[pending.length - 1].message;
+  const debounceSeconds = Math.max(0, Math.min(30, Number(env.WEIXIN_DEBOUNCE_SECONDS ?? 8)));
+  if (options.force !== true && debounceSeconds > 0) {
+    const latestTime = new Date(latest.receivedAt || latest.createdAt || 0).getTime();
+    const silenceMs = Date.now() - latestTime;
+    if (silenceMs >= 0 && silenceMs < debounceSeconds * 1000) {
+      return { status: "debouncing", pending: pending.length, sent: 0 };
+    }
+  }
+
   const stopTyping = await startIlinkTyping(runtime.bot?.botToken, latest.raw);
   try {
     const generation = await generateReply(env, runtime, cloudMessages, pending.map(item => item.message));
