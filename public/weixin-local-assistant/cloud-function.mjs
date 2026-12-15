@@ -328,7 +328,7 @@ async function autoReplyPendingMessages(env, runtime, options = {}) {
   }
 
   const latest = pending[pending.length - 1].message;
-  const debounceSeconds = Math.max(0, Math.min(60, Number(env.WEIXIN_DEBOUNCE_SECONDS ?? 15)));
+  const debounceSeconds = Math.max(0, Math.min(60, Number(env.WEIXIN_DEBOUNCE_SECONDS ?? 20)));
   if (options.force !== true && debounceSeconds > 0) {
     const latestTime = new Date(latest.receivedAt || latest.createdAt || 0).getTime();
     const silenceMs = Date.now() - latestTime;
