@@ -92,6 +92,7 @@ function buildCloudEnv(body) {
     SUPABASE_SERVICE_ROLE_KEY: serviceRoleKey,
     SUPABASE_BUCKET: typeof body?.bucket === "string" && body.bucket.trim() ? body.bucket.trim() : DEFAULT_BUCKET,
     WEIXIN_AUTO_REPLY: "true",
+    WEIXIN_DEBOUNCE_SECONDS: Deno.env.get("WEIXIN_DEBOUNCE_SECONDS") || undefined,
   };
 }
 

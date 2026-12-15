@@ -94,8 +94,9 @@ export async function pollOnce(env, targetBotId, options = {}) {
 
     let storedMessages = 0;
     let lastStoredExternalId = "";
+    const receivedAt = new Date().toISOString();
     for (const message of messages) {
-      const storedId = await storeIncomingMessage(env, runtime, message, polledAt);
+      const storedId = await storeIncomingMessage(env, runtime, message, receivedAt);
       if (storedId) {
         storedMessages += 1;
         lastStoredExternalId = storedId;
@@ -105,7 +106,7 @@ export async function pollOnce(env, targetBotId, options = {}) {
       await savePendingFlag(env, item.botId, {
         pending: true,
         lastInboundExternalId: lastStoredExternalId,
-        pendingMarkedAt: polledAt,
+        pendingMarkedAt: receivedAt,
       });
     }
 
