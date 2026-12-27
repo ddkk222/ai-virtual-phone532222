@@ -492,3 +492,12 @@ export function payWithWalletBalance(input: Omit<WalletPaymentInput, "accountId"
 export function payWithWalletCard(input: WalletPaymentInput): WalletPaymentResult {
   return payWithWalletAccount({ ...input, accountId: input.cardId || input.accountId });
 }
+
+export function clearWalletTransactions(): WalletState {
+  const current = loadWalletState();
+  const next = saveWalletState({
+    ...current,
+    transactions: [],
+  });
+  return next;
+}

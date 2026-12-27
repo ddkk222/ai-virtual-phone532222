@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/ui";
 import { PageShell } from "@/components/ui/page-shell";
 import {
   adjustWalletCardAccount,
+  clearWalletTransactions,
   createWalletCard,
   deleteWalletCard,
   formatWalletAmount,
@@ -126,6 +127,7 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
   const [newCardBalance, setNewCardBalance] = useState("0");
   const [newCardStyle, setNewCardStyle] = useState<WalletCardStyle>("graphite");
   const [deleteCardId, setDeleteCardId] = useState<string | null>(null);
+  const [confirmClearTransactions, setConfirmClearTransactions] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const cardStackRef = useRef<HTMLDivElement | null>(null);
 
@@ -435,7 +437,18 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
 
         <section className="rounded-2xl bg-[var(--c-card)] px-4 py-2 flex flex-col" style={{ boxShadow: "0 8px 24px rgba(0,0,0,0.025)" }}>
           <div className="py-3 flex items-center justify-between">
-            <h2 className="ts-15 font-bold text-[var(--c-text-title)]">流水</h2>
+            <div className="flex items-center gap-2">
+              <h2 className="ts-15 font-bold text-[var(--c-text-title)]">流水</h2>
+              {recentTransactions.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClearTransactions(true)}
+                  className="ts-11 px-2 py-0.5 rounded-full border border-[color-mix(in_srgb,var(--c-danger)_35%,transparent)] text-[var(--c-danger)] bg-[color-mix(in_srgb,var(--c-danger)_8%,transparent)] transition-opacity active:opacity-70"
+                >
+                  清空流水
+                </button>
+              ) : null}
+            </div>
             <span className="ts-11 text-[var(--c-text)] opacity-55">余额、银行卡与购物付款实时同步</span>
           </div>
           {recentTransactions.length === 0 ? (
@@ -565,6 +578,22 @@ export function WalletPanel({ onBack }: WalletPanelProps) {
           cancelLabel="取消"
           onConfirm={handleDeleteCard}
           onCancel={() => setDeleteCardId(null)}
+        />
+      ) : null}
+
+      {confirmClearTransactions ? (
+        <ConfirmDialog
+          title="清空全部流水账单？"
+          message="这会清空所有历史流水与交易账单，当前余额和银行卡金额不受影响。"
+          variant="danger"
+          confirmLabel="确认清空"
+          cancelLabel="取消"
+          onConfirm={() => {
+            const next = clearWalletTransactions();
+            setWallet(next);
+            setConfirmClearTransactions(false);
+          }}
+          onCancel={() => setConfirmClearTransactions(false)}
         />
       ) : null}
     </PageShell>
